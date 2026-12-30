@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".65" stop-color="#e0f2fe"/><stop offset="1" stop-color="#dcfce7"/></linearGradient></defs>
+<rect width="960" height="520" fill="url(#sky)"/>
+<text x="480" y="64" text-anchor="middle" font-family="Arial" font-size="44" font-weight="700" fill="#082f49">Frost Arrow</text>
+<text x="480" y="96" text-anchor="middle" font-family="Arial" font-size="19" fill="#075985">Aim - charge - release - beat the wind</text>
+<path d="M0 390 L140 320 L280 390 L430 315 L590 390 L740 325 L960 395 L960 520 L0 520 Z" fill="#ffffff"/>
+<g fill="#166534"><path d="M70 455 L105 365 L140 455Z"/><path d="M245 465 L275 390 L305 465Z"/><path d="M560 465 L590 390 L620 465Z"/></g>
+<g><circle cx="790" cy="250" r="82" fill="#fff"/><circle cx="790" cy="250" r="64" fill="#111827"/><circle cx="790" cy="250" r="48" fill="#38bdf8"/><circle cx="790" cy="250" r="31" fill="#ef4444"/><circle cx="790" cy="250" r="15" fill="#facc15"/></g>
+<path d="M150 360 Q430 205 775 245" fill="none" stroke="#0284c7" stroke-width="4" stroke-dasharray="9 9"/>
+<g transform="translate(650 232) rotate(8)"><line x1="-55" y1="0" x2="45" y2="0" stroke="#78350f" stroke-width="6"/><path d="M62 0 L42 -10 L42 10Z" fill="#e0f2fe"/><path d="M-55 0 L-78 -14 L-68 0 L-78 14Z" fill="#0ea5e9"/></g>
+<g stroke="#0f172a" stroke-width="8" stroke-linecap="round" fill="none"><circle cx="118" cy="300" r="20"/><path d="M118 320 L118 392 M118 392 L92 455 M118 392 L150 455 M118 340 L152 360"/></g>
+<path d="M152 300 Q205 360 152 420" fill="none" stroke="#92400e" stroke-width="7"/>
+<text x="480" y="500" text-anchor="middle" font-family="Arial" font-size="16" fill="#334155">Gameplay preview illustration for Amir Hamza's Frost Arrow</text>
+</svg>
