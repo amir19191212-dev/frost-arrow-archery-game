@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frost Arrow - Archery Game by Amir Hamza</title>
+<style>
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0b1d2a;color:#eaf6ff;text-align:center}
+header{padding:14px}h1{margin:0;font-size:30px}p{margin:6px auto;max-width:760px;line-height:1.45}
+canvas{display:block;margin:10px auto;background:linear-gradient(#bfe8ff,#eef9ff 55%,#dff3e4);border:3px solid #7fd4ff;border-radius:14px;max-width:96vw;touch-action:none;cursor:crosshair}
+button{background:#0ea5e9;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer}
+.hud{font-weight:700}
+</style>
+</head>
+<body>
+<header>
+<h1>Frost Arrow</h1>
+<p>A small browser archery game by <strong>Amir Hamza</strong>. Move to aim, hold mouse or finger to charge power, release to shoot. Wind pushes the arrow, so watch the flag. Hit rings to score; closer to the centre earns more.</p>
+<p class="hud" id="hud"></p>
+<button id="restart">Restart round</button>
+</header>
+<canvas id="game" width="960" height="520" aria-label="Frost Arrow archery game canvas"></canvas>
+<script>
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+const hud=document.getElementById('hud');
+let aim={x:650,y:210},charging=false,power=0,arrows=[],stuck=[],score=0,shots=0,round=1,wind=0;
+let target={x:790,y:235,r:78};
+function newRound(){wind=Math.round((Math.random()*6-3)*10)/10;target.y=150+Math.random()*220;updateHud();}
+function updateHud(){hud.textContent='Round '+round+' | Score '+score+' | Shots '+shots+' | Wind '+(wind>0?'right':wind<0?'left':'calm')+' '+Math.abs(wind);}
+function pos(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
+canvas.addEventListener('pointermove',e=>{aim=pos(e);});
+canvas.addEventListener('pointerdown',e=>{aim=pos(e);charging=true;power=8;});
+window.addEventListener('pointerup',()=>{
+if(!charging)return;charging=false;
+const sx=150,sy=360,dx=aim.x-sx,dy=aim.y-sy,len=Math.hypot(dx,dy)||1,speed=7+power*0.22;
+arrows.push({x:sx,y:sy,vx:dx/len*speed,vy:dy/len*speed});shots++;power=0;updateHud();});
+document.getElementById('restart').onclick=()=>{score=0;shots=0;round=1;arrows=[];stuck=[];newRound();};
+function drawArrow(x,y,angle){ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ctx.strokeStyle='#78350f';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(24,0);ctx.stroke();
+ctx.fillStyle='#e0f2fe';ctx.beginPath();ctx.moveTo(38,0);ctx.lineTo(22,-7);ctx.lineTo(22,7);ctx.fill();
+ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(-48,-9);ctx.lineTo(-42,0);ctx.lineTo(-48,9);ctx.fill();ctx.restore();}
+function drawScene(){
+ctx.clearRect(0,0,960,520);
+ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(0,390);
+for(let x=0;x<=960;x+=120){ctx.lineTo(x,330+((x/120)%2)*45);}
+ctx.lineTo(960,520);ctx.lineTo(0,520);ctx.fill();
+for(let i=0;i<9;i++){const x=40+i*112,y=438-(i%3)*18;ctx.fillStyle='#166534';
+ctx.beginPath();ctx.moveTo(x,y-72);ctx.lineTo(x-24,y);ctx.lineTo(x+24,y);ctx.fill();
+ctx.fillStyle='#7c4a21';ctx.fillRect(x-4,y,8,18);}
+const rings=[['#ffffff',78],['#111827',62],['#38bdf8',47],['#ef4444',31],['#facc15',15]];
+for(const ring of rings){ctx.fillStyle=ring[0];ctx.beginPath();ctx.arc(target.x,target.y,ring[1],0,7);ctx.fill();}
+ctx.fillStyle='#78350f';ctx.fillRect(target.x-5,target.y+70,10,90);
+ctx.strokeStyle='#0f172a';ctx.lineWidth=7;ctx.lineCap='round';
+ctx.beginPath();ctx.arc(118,300,20,0,7);ctx.stroke();
+ctx.beginPath();ctx.moveTo(118,320);ctx.lineTo(118,390);ctx.moveTo(118,390);ctx.lineTo(92,452);
+ctx.moveTo(118,390);ctx.lineTo(148,452);ctx.moveTo(118,338);ctx.lineTo(150,360);ctx.stroke();
+ctx.strokeStyle='#92400e';ctx.lineWidth=6;ctx.beginPath();ctx.arc(150,360,58,-1.15,1.15);ctx.stroke();
+ctx.setLineDash([6,8]);ctx.strokeStyle='rgba(2,132,199,.65)';ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(150,360);ctx.lineTo(aim.x,aim.y);ctx.stroke();ctx.setLineDash([]);
+if(charging){power=Math.min(100,power+1.4);ctx.fillStyle='#e2e8f0';ctx.fillRect(70,478,220,14);
+ctx.fillStyle='#f97316';ctx.fillRect(70,478,220*power/100,14);}
+ctx.strokeStyle='#334155';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(480,452);ctx.lineTo(480,392);ctx.stroke();
+ctx.fillStyle='#0284c7';ctx.beginPath();ctx.moveTo(480,392);ctx.lineTo(480+(wind>=0?42:-42),402);ctx.lineTo(480,414);ctx.fill();
+for(const a of stuck){drawArrow(a.x,a.y,a.angle);}
+}
+function step(){
+drawScene();
+arrows=arrows.filter(a=>{
+a.vy+=0.16;a.vx+=wind*0.012;a.x+=a.vx;a.y+=a.vy;
+const angle=Math.atan2(a.vy,a.vx);drawArrow(a.x,a.y,angle);
+const d=Math.hypot(a.x-target.x,a.y-target.y);
+if(d<=target.r){score+=d<15?50:d<31?30:d<47?20:d<62?10:5;stuck.push({x:a.x,y:a.y,angle:angle});round++;newRound();return false;}
+if(a.x>980||a.y>540||a.x<0){stuck.push({x:Math.min(a.x,950),y:Math.min(a.y,500),angle:angle});newRound();return false;}
+return true;});
+requestAnimationFrame(step);}
+newRound();step();
+</script>
+</body>
+</html>
